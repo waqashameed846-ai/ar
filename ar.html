@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Innovify XR · AR Menu SaaS</title>
+    <!-- Font Awesome 5 (free) -->
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #f4f7fb;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* main container with slight max-width */
+        .dashboard {
+            max-width: 1440px;
+            width: 100%;
+            background-color: #ffffff;
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.05);
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            margin: 20px;
+            border-radius: 28px;
+            overflow: hidden;
+            border: 1px solid #e9edf4;
+        }
+
+        /* ---------- SIDEBAR (black / dark blue) ---------- */
+        .sidebar {
+            background-color: #0b1a2b;  /* deep navy-blue-black */
+            color: white;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 2.3rem;
+        }
+
+        .logo-icon {
+            background: #1e3a8a; /* bright blue */
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: white;
+            box-shadow: 0 6px 12px rgba(0,80,255,0.2);
+        }
+
+        .logo-text {
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.3px;
+            color: white;
+        }
+        .logo-text span {
+            color: #5f9eff;
+            font-weight: 400;
+            font-size: 0.75rem;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 0.7rem 1rem;
+            margin: 0.2rem 0;
+            border-radius: 14px;
+            color: #b2c9e8;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.15s;
+            cursor: default;
+        }
+        .nav-item i {
+            width: 24px;
+            font-size: 1.2rem;
+            color: #5f9eff;
+        }
+        .nav-item.active {
+            background-color: #1e3a8a;  /* vivid blue */
+            color: white;
+            box-shadow: 0 6px 14px rgba(25, 90, 255, 0.3);
+        }
+        .nav-item.active i {
+            color: white;
+        }
+        .nav-item:not(.active):hover {
+            background-color: #132337;
+            color: #e0ecff;
+        }
+
+        .bottom-meta {
+            margin-top: auto;
+            padding-top: 2.5rem;
+            font-size: 0.8rem;
+            color: #6c89b0;
+        }
+        .bottom-meta i {
+            margin-right: 8px;
+        }
+
+        /* ---------- MAIN CONTENT (white + blue accents) ---------- */
+        .main {
+            background-color: #ffffff;
+            padding: 1.8rem 2rem 2rem 2rem;
+            overflow-y: auto;
+        }
+
+        /* header row */
+        .header-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+        }
+        .header-title h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #0a1c2f;
+            letter-spacing: -0.4px;
+        }
+        .header-title h1 i {
+            color: #1e3a8a;
+            margin-right: 10px;
+            font-size: 2rem;
+        }
+        .badge-light {
+            background: #eef3fc;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #0b2b4f;
+            font-size: 0.9rem;
+            border: 1px solid #cddffb;
+        }
+
+        /* 4 metric cards */
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.4rem;
+            margin: 1.5rem 0 2rem 0;
+        }
+        .metric-card {
+            background: #f8fbff;
+            border-radius: 24px;
+            padding: 1.4rem 1.2rem;
+            border: 1px solid #e2ebf6;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.02);
+            transition: 0.1s;
+        }
+        .metric-card .label {
+            color: #4a627a;
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .metric-card .value {
+            font-size: 2.1rem;
+            font-weight: 700;
+            color: #0b1a2b;
+            margin: 8px 0 4px;
+        }
+        .metric-card .sub {
+            color: #1e3a8a;
+            font-weight: 600;
+            font-size: 0.85rem;
+            background: #e2ebff;
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+        }
+
+        /* onboarding progress row */
+        .step-progress {
+            background: #f0f5fe;
+            border-radius: 60px;
+            padding: 0.25rem;
+            display: flex;
+            margin: 1.8rem 0 2rem 0;
+            border: 1px solid #bed6ff;
+        }
+        .step {
+            flex: 1;
+            text-align: center;
+            padding: 0.8rem 0;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #1f3a68;
+        }
+        .step.complete {
+            background: #1e3a8a;
+            color: white;
+            box-shadow: 0 4px 12px rgba(30,58,138,0.3);
+        }
+        .step.current {
+            background: white;
+            border: 2px solid #1e3a8a;
+            color: #0b1a2b;
+            margin: -1px;
+        }
+
+        /* two column layout */
+        .onboarding-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.8rem;
+            margin: 1.5rem 0 2rem;
+        }
+
+        /* left card: restaurant form */
+        .form-card {
+            background: white;
+            border: 1px solid #e9edf4;
+            border-radius: 28px;
+            padding: 1.8rem 2rem;
+            box-shadow: 0 8px 20px -8px rgba(0,0,0,0.05);
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem 1.8rem;
+            margin: 1.2rem 0 1rem;
+        }
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .field label {
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #1e3a5f;
+            letter-spacing: 0.3px;
+        }
+        .field input, .field select {
+            background: #f9fcff;
+            border: 1px solid #dde5f0;
+            border-radius: 16px;
+            padding: 0.8rem 1.2rem;
+            font-size: 0.9rem;
+            color: #0b1a2b;
+            outline: none;
+            transition: 0.15s;
+        }
+        .field input:focus, .field select:focus {
+            border-color: #1e3a8a;
+            box-shadow: 0 0 0 3px rgba(30,58,138,0.15);
+        }
+        .upload-logo {
+            border: 2px dashed #b9d0f0;
+            background: #f4faff;
+            border-radius: 20px;
+            padding: 0.8rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #1e3a8a;
+            cursor: default;
+        }
+        .upload-logo i {
+            margin-right: 6px;
+        }
+
+        /* right card: recent list */
+        .recent-card {
+            background: white;
+            border: 1px solid #e9edf4;
+            border-radius: 28px;
+            padding: 1.5rem;
+        }
+        .recent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+            font-weight: 600;
+            color: #0b1a2b;
+        }
+        .resto-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.9rem 0;
+            border-bottom: 1px solid #edf2f9;
+        }
+        .resto-item:last-child {
+            border-bottom: none;
+        }
+        .resto-name {
+            font-weight: 600;
+            color: #102a41;
+        }
+        .status {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+        }
+        .status.active {
+            background: #e1f7e3;
+            color: #1b6f2b;
+        }
+        .status.pending {
+            background: #fff1d0;
+            color: #b45b0a;
+        }
+        .view-all {
+            color: #1e3a8a;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* AR Menu ready section (table) */
+        .table-section {
+            margin-top: 2.2rem;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .section-header h3 {
+            color: #0f263c;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        .badge-blue {
+            background: #1e3a8a;
+            color: white;
+            border-radius: 40px;
+            padding: 0.3rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        .menu-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fbfdff;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid #e7edf8;
+        }
+        .menu-table th {
+            text-align: left;
+            padding: 1.2rem 1rem;
+            background: #f2f7ff;
+            color: #1e3a8a;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            border-bottom: 1px solid #dae5f5;
+        }
+        .menu-table td {
+            padding: 1.1rem 1rem;
+            border-bottom: 1px solid #eef3fc;
+            color: #1b3147;
+            font-weight: 500;
+        }
+        .menu-table tr:last-child td {
+            border-bottom: none;
+        }
+        .ready-badge {
+            background: #d2ffd8;
+            color: #0a5c1c;
+            font-weight: 600;
+            font-size: 0.75rem;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            display: inline-block;
+        }
+        .actions i {
+            color: #657e9f;
+            margin: 0 8px;
+            cursor: default;
+            transition: 0.1s;
+        }
+        .actions i:hover { color: #1e3a8a; }
+        .archive { color: #a0b8d0; }
+
+        /* micro */
+        .text-small { font-size: 0.75rem; color: #728aa5; }
+
+        .footer-note {
+            margin-top: 2rem;
+            border-top: 1px solid #e0eaf5;
+            padding-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            color: #6c86a2;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+
+        <!-- SIDEBAR (black/dark blue) -->
+        <div class="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon">AR</div>
+                <div class="logo-text">MenuAR <span>Innovify XR</span></div>
+            </div>
+
+            <div class="nav-item active"><i class="fas fa-th-large"></i> Dashboard</div>
+            <div class="nav-item"><i class="fas fa-store"></i> Restaurant List</div>
+            <div class="nav-item"><i class="fas fa-plus-circle"></i> Restaurant Onboarding</div>
+            <div class="nav-item"><i class="fas fa-cubes"></i> Asset Management</div>
+            <div class="nav-item"><i class="fas fa-tag"></i> Subscriptions</div>
+            <div class="nav-item"><i class="fas fa-chart-bar"></i> Reports</div>
+            <div class="nav-item"><i class="fas fa-headset"></i> Support</div>
+
+            <div class="bottom-meta">
+                <div><i class="fas fa-shield-alt"></i> v1.0 · SaaS</div>
+                <div style="margin-top: 12px;"><i class="fas fa-circle" style="color:#2ecc71; font-size: 0.5rem;"></i>  AR Menu ready</div>
+            </div>
+        </div>
+
+        <!-- MAIN (white + blue) -->
+        <div class="main">
+            <!-- header -->
+            <div class="header-title">
+                <h1><i class="fas fa-utensils" style="color:#1e3a8a;"></i> Onboarding Portal <span style="font-size:1rem; color:#617e9c; margin-left:12px;">for Restaurant Groups</span></h1>
+                <span class="badge-light"><i class="fas fa-qrcode"></i> QR · AR ready</span>
+            </div>
+
+            <!-- metrics cards -->
+            <div class="metric-grid">
+                <div class="metric-card"><span class="label">Total restaurants</span><div class="value">42</div><span class="sub">+3 this week</span></div>
+                <div class="metric-card"><span class="label">Onboarding progress</span><div class="value">5</div><span class="sub">in progress</span></div>
+                <div class="metric-card"><span class="label">Active menus</span><div class="value">37</div><span class="sub">AR live</span></div>
+                <div class="metric-card"><span class="label">Subscription (MTD)</span><div class="value">$12.5k</div><span class="sub">↑ 8%</span></div>
+            </div>
+
+            <!-- progress steps: account, general, menu (current), AR, review -->
+            <div class="step-progress">
+                <span class="step complete">Account Setup</span>
+                <span class="step complete">General Info</span>
+                <span class="step current">Menu Digitization</span>
+                <span class="step">AR Content Upload</span>
+                <span class="step">Review & Publish</span>
+            </div>
+
+            <!-- two columns: left form + right recent -->
+            <div class="onboarding-row">
+                <!-- left: onboarding new restaurant form (blueprint) -->
+                <div class="form-card">
+                    <h3 style="color: #0a1e33; margin-bottom: 0.5rem;"><i class="fas fa-file-signature" style="color:#1e3a8a;"></i> Onboard new restaurant</h3>
+                    <div class="form-grid">
+                        <div class="field"><label>Restaurant name</label><input type="text" placeholder="e.g., The Steakhouse" value="The Steakhouse"></div>
+                        <div class="field"><label>Address</label><input type="text" placeholder="Street, city" value="123 Main St"></div>
+                        <div class="field"><label>Contact person</label><input type="text" placeholder="Full name" value="Jane Doe"></div>
+                        <div class="field"><label>Phone</label><input type="text" placeholder="+1 234 567" value="+1 555 6789"></div>
+                        <div class="field"><label>Cuisine type</label>
+                            <select><option>Steakhouse</option><option>Italian</option><option>Sushi</option><option selected>American</option></select>
+                        </div>
+                        <div class="field"><label>Upload logo</label><div class="upload-logo"><i class="fas fa-cloud-upload-alt"></i> click or drag (SVG, PNG)</div></div>
+                    </div>
+                    <!-- dropdown hint -->
+                    <div style="display: flex; justify-content: flex-end; margin-top: 10px;"><span class="badge-blue" style="background:transparent; border:1px solid #1e3a8a; color:#1e3a8a;"><i class="fas fa-chevron-down"></i> dropdown (cuisine)</span></div>
+                </div>
+
+                <!-- right: recent onboarded -->
+                <div class="recent-card">
+                    <div class="recent-header">
+                        <span><i class="fas fa-history" style="color:#1e3a8a;"></i> Recent onboarded</span>
+                        <span class="view-all">View all <i class="fas fa-arrow-right"></i></span>
+                    </div>
+                    <div class="resto-item">
+                        <span class="resto-name"><i class="fas fa-store" style="color:#0b3d5c;"></i> The Steakhouse</span>
+                        <span class="status active">Active</span>
+                    </div>
+                    <div class="resto-item">
+                        <span class="resto-name"><i class="fas fa-store" style="color:#0b3d5c;"></i> Sushi Palace</span>
+                        <span class="status pending">Pending Approval</span>
+                    </div>
+                    <div class="resto-item">
+                        <span class="resto-name"><i class="fas fa-store" style="color:#0b3d5c;"></i> Bella Italia</span>
+                        <span class="status active">Active</span>
+                    </div>
+                    <div style="margin-top:1rem; background:#f1f7ff; border-radius:16px; padding:0.7rem; text-align:center; color:#1e3a8a;"><i class="fas fa-qrcode"></i>  3 AR menus ready to publish</div>
+                </div>
+            </div>
+
+            <!-- AR Menu ready / All folders table -->
+            <div class="table-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-cube" style="color:#1e3a8a;"></i> AR Menu Ready – All folders</h3>
+                    <span class="badge-blue"><i class="fas fa-check-circle"></i> 2 ready now</span>
+                </div>
+
+                <table class="menu-table">
+                    <thead>
+                        <tr><th>Restaurant name</th><th>Location</th><th>Status</th><th>AR content ready</th><th>Last activity</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><i class="fas fa-store" style="color:#1e3a8a; width:20px;"></i> The Steakhouse</td>
+                            <td>Downtown</td>
+                            <td><span class="status pending" style="background:#fff1d0;">Pending</span></td>
+                            <td><span class="ready-badge"><i class="fas fa-vr-cardboard"></i> Ready</span></td>
+                            <td>Jun 03, 05:38 AM</td>
+                            <td class="actions"><i class="fas fa-edit" title="edit"></i> <i class="fas fa-archive archive" title="archive"></i></td>
+                        </tr>
+                        <tr>
+                            <td><i class="fas fa-store" style="color:#1e3a8a;"></i> Sushi Palace</td>
+                            <td>Midtown</td>
+                            <td><span class="status pending">Pending</span></td>
+                            <td><span class="ready-badge"><i class="fas fa-vr-cardboard"></i> Ready</span></td>
+                            <td>Jun 03, 03:38 AM</td>
+                            <td class="actions"><i class="fas fa-edit"></i> <i class="fas fa-archive archive"></i></td>
+                        </tr>
+                        <tr>
+                            <td><i class="fas fa-store" style="color:#1e3a8a;"></i> Olive Garden</td>
+                            <td>Westside</td>
+                            <td><span class="status active">Active</span></td>
+                            <td><span class="ready-badge">Ready</span></td>
+                            <td>Jun 02, 11:12 AM</td>
+                            <td class="actions"><i class="fas fa-edit"></i> <i class="fas fa-archive archive"></i></td>
+                        </tr>
+                        <tr>
+                            <td><i class="fas fa-store" style="color:#1e3a8a;"></i> Taco Fiesta</td>
+                            <td>Eastside</td>
+                            <td><span class="status active">Active</span></td>
+                            <td><span class="ready-badge">Ready</span></td>
+                            <td>Jun 01, 08:20 PM</td>
+                            <td class="actions"><i class="fas fa-edit"></i> <i class="fas fa-archive archive"></i></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <!-- hint: table includes folder-like rows -->
+            </div>
+
+            <!-- additional footnote / doc reference -->
+            <div class="footer-note">
+                <span><i class="fas fa-file-alt" style="color:#1e3a8a;"></i> Innovify XR – AR Menu platform · v1.0 (Design for dev team)</span>
+                <span><i class="fas fa-database"></i>  PostgreSQL · JWT · Next.js ready</span>
+            </div>
+
+            <!-- hidden micro detail: color scheme blue/black/white used -->
+            <div style="height:5px;"></div>
+        </div>
+    </div>
+
+    <!-- tiny JS to simulate dropdown/interactivity if needed (just for demo) -->
+    <script>
+        (function() {
+            // purely to demonstrate dynamic behaviour matching the design: 
+            // clicking on "edit" or "archive" does nothing (UI prototype)
+            console.log('AR Menu SaaS portal · Design system active');
+            // additional micro: we can mark the step as dynamic, but not needed.
+            // prepare hover effect (already css)
+            document.querySelectorAll('.actions i').forEach(icon => {
+                icon.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if(icon.classList.contains('fa-edit')) {
+                        alert('✏️ Edit restaurant (demo)');
+                    } else if(icon.classList.contains('fa-archive')) {
+                        alert('🗄️ Archive action (demo)');
+                    }
+                });
+            });
+            // recent restaurant click? just design
+            document.querySelector('.view-all').addEventListener('click', ()=> alert('View all restaurants (mock)'));
+        })();
+    </script>
+</body>
+</html>
